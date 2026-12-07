@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعت عقربه‌ای آنالوگ با تاریخ شمسی</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at center, #1a1f35 0%, #0a0e17 70%, #05070d 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Tahoma, sans-serif;
+    color: #e2e8f0;
+    overflow: hidden;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  /* ---------- کانتینر ساعت ---------- */
+  .clock-wrapper {
+    position: relative;
+    width: min(78vw, 400px);
+    height: min(78vw, 400px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clock-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 217, 255, 0.15), transparent 70%);
+    animation: glow 4s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes glow {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .clock {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #1e2538, #0f1320 70%, #080b14);
+    box-shadow:
+      0 0 0 8px #0a0e17,
+      0 0 0 10px rgba(0, 217, 255, 0.15),
+      0 0 60px rgba(0, 217, 255, 0.2),
+      inset 0 0 60px rgba(0, 0, 0, 0.8),
+      inset 0 2px 20px rgba(0, 217, 255, 0.08);
+    z-index: 1;
+  }
+
+  .clock::before {
+    content: '';
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 217, 255, 0.12);
+    box-shadow: inset 0 0 30px rgba(0, 217, 255, 0.05);
+  }
+
+  /* ---------- اعداد ---------- */
+  .numbers {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: clamp(16px, 4.5vw, 22px);
+    font-weight: bold;
+    color: #cbd5e0;
+    text-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .number.main {
+    color: #00d9ff;
+    font-size: clamp(18px, 5vw, 26px);
+    text-shadow: 0 0 15px rgba(0, 217, 255, 0.6);
+  }
+
+  /* ---------- نشانگرها ---------- */
+  .ticks {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .tick {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.5px;
+    height: 6px;
+    background: rgba(0, 217, 255, 0.25);
+    border-radius: 1px;
+  }
+
+  .tick.major {
+    width: 2.5px;
+    height: 12px;
+    background: rgba(0, 217, 255, 0.6);
+    box-shadow: 0 0 6px rgba(0, 217, 255, 0.4);
+  }
+
+  /* ---------- عقربه‌ها ---------- */
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    border-radius: 10px;
+    z-index: 3;
+  }
+
+  .hand.hour {
+    width: 6px;
+    height: 26%;
+    background: linear-gradient(to top, #00d9ff, #0066ff);
+    box-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+    margin-left: -3px;
+    border-radius: 3px;
+  }
+
+  .hand.minute {
+    width: 4px;
+    height: 36%;
+    background: linear-gradient(to top, #00ff88, #00b4d8);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    margin-left: -2px;
+    border-radius: 2px;
+  }
+
+  .hand.second {
+    width: 2px;
+    height: 42%;
+    background: linear-gradient(to top, #ff3366, #ff6600);
+    box-shadow: 0 0 12px rgba(255, 51, 102, 0.6);
+    margin-left: -1px;
+    z-index: 4;
+  }
+
+  .hand.second::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20%;
+    background: #ff3366;
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(255, 51, 102, 0.5);
+  }
+
+  .center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #00d9ff, #0066ff);
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.7), inset 0 0 5px rgba(0,0,0,0.5);
+    z-index: 5;
+  }
+
+  .center-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0a0e17;
+    box-shadow: inset 0 0 3px #000;
+  }
+
+  /* ---------- برند ---------- */
+  .brand {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(8px, 2vw, 11px);
+    color: rgba(0, 217, 255, 0.5);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  /* ---------- اطلاعات دیجیتال ---------- */
+  .digital-info {
+    position: absolute;
+    bottom: 26%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: clamp(12px, 3vw, 15px);
+    color: #00ff88;
+    font-family: 'Consolas', monospace;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+    direction: ltr;
+    white-space: nowrap;
+  }
+
+  /* ---------- تاریخ شمسی (داخل ساعت) ---------- */
+  .date-info {
+    position: absolute;
+    bottom: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: clamp(10px, 2.4vw, 12px);
+    color: #f9c74f;
+    line-height: 1.7;
+    text-shadow: 0 0 10px rgba(249, 199, 79, 0.35);
+    white-space: nowrap;
+  }
+
+  .date-info .weekday {
+    font-size: clamp(9px, 2.2vw, 11px);
+    color: #94a3b8;
+    display: block;
+  }
+
+  /* ---------- نشانگر AM/PM ---------- */
+  .ampm {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(9px, 2.2vw, 12px);
+    color: rgba(255, 170, 0, 0.85);
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px rgba(255, 170, 0, 0.4);
+  }
+
+  /* ---------- کارت تاریخ کامل زیر ساعت ---------- */
+  .date-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 22px;
+    background: rgba(15, 19, 32, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(249, 199, 79, 0.25);
+    border-radius: 16px;
+    padding: 14px 24px;
+    max-width: 92vw;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    z-index: 2;
+  }
+
+  .date-card .item {
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .date-card .item .label {
+    font-size: 10px;
+    color: #64748b;
+    letter-spacing: 1px;
+  }
+
+  .date-card .item .value {
+    font-size: 15px;
+    font-weight: bold;
+    color: #f9c74f;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .date-card .divider {
+    width: 1px;
+    height: 34px;
+    background: rgba(249, 199, 79, 0.2);
+  }
+
+  .date-card .item .value.cyan { color: #00d9ff; }
+  .date-card .item .value.green { color: #00ff88; }
+
+  @media (max-width: 500px) {
+    .brand { display: none; }
+    .date-card { gap: 8px 14px; padding: 10px 16px; }
+    .date-card .divider { display: none; }
+    .date-card .item .value { font-size: 13px; }
+    .date-card .item .label { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="clock-wrapper">
+  <div class="clock" id="clock">
+    <div class="ticks" id="ticks"></div>
+    <div class="numbers" id="numbers"></div>
+
+    <div class="brand">ANALOG CLOCK</div>
+    <div class="ampm" id="ampm">AM</div>
+
+    <div class="hand hour" id="hourHand"></div>
+    <div class="hand minute" id="minuteHand"></div>
+    <div class="hand second" id="secondHand"></div>
+
+    <div class="center-dot"></div>
+
+    <div class="digital-info" id="digitalTime">00:00:00</div>
+    <div class="date-info" id="dateInfo">
+      <span class="weekday" id="weekdayInfo">—</span>
+      <span id="jalaliShort">—</span>
+    </div>
+  </div>
+</div>
+
+<div class="date-card">
+  <div class="item">
+    <div class="label">تاریخ شمسی</div>
+    <div class="value" id="jalaliFull">—</div>
+  </div>
+  <div class="divider"></div>
+  <div class="item">
+    <div class="label">روز هفته</div>
+    <div class="value cyan" id="weekdayFull">—</div>
+  </div>
+  <div class="divider"></div>
+  <div class="item">
+    <div class="label">تاریخ میلادی</div>
+    <div class="value green" id="gregorianDate">—</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   🔢 تبدیل دقیق تاریخ میلادی به شمسی (جلالی)
+   الگوریتم استاندارد بدون نیاز به کتابخانه خارجی
+============================================================ */
+function toJalali(gy, gm, gd) {
+  const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+
+  let jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+
+  const gy2 = (gm > 2) ? (gy + 1) : gy;
+  let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+           + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+
+  jy += 33 * Math.floor(days / 12053);
+  days %= 12053;
+
+  jy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+
+  if (days > 365) {
+    jy += Math.floor((days - 1) / 365);
+    days = (days - 1) % 365;
+  }
+
+  const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+  const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+
+  return [jy, jm, jd];
+}
+
+/* ============================================================
+   📅 نام ماه‌های شمسی و روزهای هفته
+============================================================ */
+const JALALI_MONTHS = [
+  'فروردین', 'اردیبهشت', 'خرداد',
+  'تیر', 'مرداد', 'شهریور',
+  'مهر', 'آبان', 'آذر',
+  'دی', 'بهمن', 'اسفند'
+];
+
+const WEEKDAYS_FA = [
+  'یکشنبه', 'دوشنبه', 'سه‌شنبه',
+  'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'
+];
+
+// روز هفته در جاوااسکریپت: ۰=یکشنبه تا ۶=شنبه
+// در ایران هفته از شنبه شروع می‌شود، اما نام روز مستقیماً از getDay() گرفته می‌شود
+
+/* ============================================================
+   ساخت نشانگرهای ساعت
+============================================================ */
+const ticksContainer = document.getElementById('ticks');
+for (let i = 0; i < 60; i++) {
+  const tick = document.createElement('div');
+  tick.className = 'tick' + (i % 5 === 0 ? ' major' : '');
+  ticksContainer.appendChild(tick);
+}
+
+function layoutTicks() {
+  const clock = document.getElementById('clock');
+  const size = clock.offsetWidth;
+  const tickRadius = size / 2 - 18;
+  const majorRadius = size / 2 - 22;
+
+  document.querySelectorAll('.tick').forEach((tick, i) => {
+    const angle = i * 6;
+    const r = i % 5 === 0 ? majorRadius : tickRadius;
+    tick.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${r}px)`;
+  });
+}
+
+/* ============================================================
+   ساخت اعداد ۱ تا ۱۲
+============================================================ */
+const numbersContainer = document.getElementById('numbers');
+
+function layoutNumbers() {
+  numbersContainer.innerHTML = '';
+  const clock = document.getElementById('clock');
+  const size = clock.offsetWidth;
+  const radius = size / 2 - size * 0.13;
+
+  for (let i = 1; i <= 12; i++) {
+    const num = document.createElement('div');
+    num.className = 'number' + (i % 3 === 0 ? ' main' : '');
+    num.textContent = i;
+    const angle = (i * 30 - 90) * (Math.PI / 180);
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    num.style.left = `calc(50% + ${x}px)`;
+    num.style.top = `calc(50% + ${y}px)`;
+    num.style.transform = 'translate(-50%, -50%)';
+    numbersContainer.appendChild(num);
+  }
+}
+
+/* ============================================================
+   عناصر
+============================================================ */
+const hourHand = document.getElementById('hourHand');
+const minuteHand = document.getElementById('minuteHand');
+const secondHand = document.getElementById('secondHand');
+const digitalTime = document.getElementById('digitalTime');
+const ampmEl = document.getElementById('ampm');
+const weekdayInfo = document.getElementById('weekdayInfo');
+const jalaliShort = document.getElementById('jalaliShort');
+const jalaliFull = document.getElementById('jalaliFull');
+const weekdayFull = document.getElementById('weekdayFull');
+const gregorianDate = document.getElementById('gregorianDate');
+
+/* ============================================================
+   به‌روزرسانی ساعت
+============================================================ */
+function updateClock() {
+  const now = new Date();
+
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+  const ms = now.getMilliseconds();
+
+  // زاویه عقربه‌ها
+  const secondAngle = (seconds + ms / 1000) * 6;
+  const minuteAngle = (minutes + seconds / 60) * 6;
+  const hourAngle = ((hours % 12) + minutes / 60) * 30;
+
+  secondHand.style.transform = `translateX(-50%) rotate(${secondAngle}deg)`;
+  minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
+  hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
+
+  // زمان دیجیتال
+  const pad = n => String(n).padStart(2, '0');
+  digitalTime.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  ampmEl.textContent = hours < 12 ? 'AM' : 'PM';
+
+  // تاریخ شمسی
+  const gy = now.getFullYear();
+  const gm = now.getMonth() + 1;
+  const gd = now.getDate();
+  const [jy, jm, jd] = toJalali(gy, gm, gd);
+
+  const monthName = JALALI_MONTHS[jm - 1];
+  const weekday = WEEKDAYS_FA[now.getDay()];
+
+  // داخل ساعت
+  jalaliShort.textContent = `${jd} ${monthName} ${jy}`;
+  weekdayInfo.textContent = weekday;
+
+  // کارت زیر ساعت
+  jalaliFull.textContent = `${jd} ${monthName} ${jy}`;
+  weekdayFull.textContent = weekday;
+  gregorianDate.textContent = now.toLocaleDateString('en-GB', {
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).split('/').reverse().join('/');
+}
+
+/* ============================================================
+   راه‌اندازی
+============================================================ */
+function init() {
+  layoutTicks();
+  layoutNumbers();
+  updateClock();
+  setInterval(updateClock, 50);
+}
+
+window.addEventListener('load', init);
+window.addEventListener('resize', () => {
+  layoutTicks();
+  layoutNumbers();
+});
+
+if (document.readyState === 'complete') init();
+</script>
+
+</body>
+</html>
